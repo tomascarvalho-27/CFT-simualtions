@@ -1,5 +1,5 @@
 ## Simulações de teoria clássica de campos
-Este projeto tem como consiste em estudar a teoria clássica de campos por meio de simulações.
+Este projeto tem como objetivos estudar a teoria clássica de campos por meio de simulações.
 
 ## Objetivos
 - Encontrar a equação de um campo dada uma densidade lagrangiana

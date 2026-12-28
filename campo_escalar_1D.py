@@ -11,7 +11,6 @@ TF = 10                     # final time
 T = np.arange(T0,TF,dt)     # time's list
 
 
-
 dx = 2*1e-2                  # spatial step
 dx2 = dx**2                 # spatial step square
 dx_2 = dx/2                  # half spatial step
@@ -19,23 +18,51 @@ X0 = -10                    # initial position
 XF = 10                     # final position
 X = np.arange(X0,XF,dx)  # position's list
 
-M = 0.5        # coefficient of the field term, related to the shape of the graph
+M = 0.4        # coefficient of the field term, related to the shape of the graph
 
-LAMBDA = 1      # coefficient of the second derivative with respect to x, related to the velocity
-
-d_t_phi_0 = np.zeros(len(X))   # time derivative of phi is zero for all points x
+LAMBDA = 1     # coefficient of the second derivative with respect to x, related to the velocity
 
 x_inicial = 0
 
 x_final = 0
 
+# Defining the gaussian corresponding to the field in the initial instant 
+
+MU = 0.0                # mean of the gaussian
+
+STD_DEV = 0.05          # standard deviation of the gaussian
+
+
+INITIAL_T_DERIVATIVE = 2        # initial conditions of the time derivative pf phi - the
+
+
+def initial_condition_time_derivative(initial_field):
+
+    if INITIAL_T_DERIVATIVE == 1:
+
+        return  np.zeros(len(X))   # time derivative of phi is zero for all points x
+
+    if INITIAL_T_DERIVATIVE == 2:
+        p_t_list = []
+
+        for i,g in enumerate(initial_field):
+
+            c = np.sqrt(LAMBDA)
+            
+            p_t  = c* (X[i]- MU)/(STD_DEV**2)*g          # gaussian derivative 
+
+            p_t_list.append(p_t)
+
+        return np.array(p_t_list)
+
 def inital_field():                     # gives the value of the field in each position x
 
     phi= []
     for x in X:
-        phi.append(scipy.stats.norm.pdf(x,loc = 0, scale = 0.05 ))         # phi(x,0) is a gaussian with zero mean and 0.05 standard deviation
+        phi.append(scipy.stats.norm.pdf(x,loc = MU, scale = STD_DEV ))         # phi(x,0) is a gaussian with zero mean and 0.05 standard deviation
 
     return phi
+
 
 def second_derivative_x(phi,i):
 
@@ -93,34 +120,17 @@ def leapfrog(phi,p_t_initial):             # leapfrog method applied to the time
 
     return phi_next, p_t
 
-def field_next_instant(phi, dt_phi):      # calculates the field at an instant t + dt
-
-# phi is the field at the an instant t
-# dt_phi is time derivative of the field at the instante 
-
-    next_phi= phi+dt_phi                  
-
-    return next_phi 
-
-def next_time_derivative(phi, dt_phi):        # gives the value of the time derivative at an instante t + dt
-
-    next_dt_phi=[]
-    for i,d_phi in enumerate(dt_phi):       # d_phi is the time derivative of phi at the instant t in the point x_i   =  d_t_phi(x_i,t)
-        n_dt_phi = dt*((phi[i-1]+2*phi[i]+phi[i+1])/(dx**2) + d_phi)
-        next_dt_phi.append(dt_phi)    
-
-    return next_dt_phi
 
     
 def main():
 
-    phi_0 = inital_field()
+    phi_0 = inital_field()        # field at the initial instant 
 
     phi_0 = np.array(phi_0)
 
     phi = phi_0
 
-    p_t = d_t_phi_0
+    p_t = initial_condition_time_derivative(phi_0)     # p_t is the first time derivative of the field
 
     fields= [phi_0]
 
